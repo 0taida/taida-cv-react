@@ -21,7 +21,7 @@ import { cvData } from './data/cvData'
 
 function App() {
   const [theme, setTheme] = useState('dark')
-  const { t, i18n } = useTranslation()
+  const { i18n } = useTranslation()
 
   const toggleTheme = () => {
     const newTheme = theme === 'dark' ? 'light' : 'dark'

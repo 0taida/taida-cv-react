@@ -43,166 +43,372 @@ const PrintButton = () => {
     const isArabic = i18n.language && i18n.language.toLowerCase().startsWith('ar');
     const dir = isArabic ? 'rtl' : 'ltr';
     const lang = isArabic ? 'ar' : 'en';
-    const contentWidth = isArabic ? '180mm' : '186mm';
 
     const githubDisplay = (cvData.contact.github || '').replace(/^https?:\/\//, '');
-    const languagesText = (cvData.languages || [])
-      .map(l => `${escapeHTML(t(l.key))} (${l.level}%)`)
-      .join(', ');
-    const softSkillsText = (cvData.softSkills || [])
-      .slice(0, 8)
-      .map(key => escapeHTML(t(key)))
-      .join(', ');
 
-    const projects = (cvData.projects || []).slice(0, 3);
-    const projectsHTML = projects.map(project => {
-      const title = escapeHTML(t(project.title) || project.title);
-      const techNames = (project.techBadges || []).map(tb => tb.name).join(', ');
-      const tech = escapeHTML(techNames);
-      const desc = escapeHTML(getShortDescription(project.description, 170) || '');
-      return `
-        <div class="project-entry">
-          <div class="project-header">
-            <div class="project-title"><strong>${title}</strong></div>
-            ${tech ? `<div class="project-tech">${tech}</div>` : ''}
-          </div>
-          <div class="project-desc">${desc}</div>
+    // Sidebar Data
+    const softSkillsHTML = (cvData.softSkills || []).map(key => `
+      <div class="skill-item">
+        <div class="skill-dot"></div>
+        <span>${escapeHTML(t(key))}</span>
+      </div>
+    `).join('');
+
+    const languagesHTML = (cvData.languages || []).map(l => `
+      <div class="lang-item">
+        <div class="lang-info">
+          <span>${escapeHTML(t(l.key))}</span>
+          <span>${l.level}%</span>
         </div>
-      `;
+        <div class="progress-bar">
+          <div class="progress-fill" style="width: ${l.level}%"></div>
+        </div>
+      </div>
+    `).join('');
+
+    // Main Content Data
+    const technicalSkillsHTML = [
+      { labelKey: 'frontend-development', skills: cvData.technicalSkills.frontend },
+      { labelKey: 'backend-development', skills: cvData.technicalSkills.backend },
+      { labelKey: 'tools-development', skills: cvData.technicalSkills.tools }
+    ].map(cat => `
+      <div class="skill-cat">
+        <div class="skill-cat-title">${escapeHTML(t(cat.labelKey))}</div>
+        <div class="skill-list">${escapeHTML(cat.skills.join(', '))}</div>
+      </div>
+    `).join('');
+
+    const projectsHTML = (cvData.projects || []).slice(0, 3).map(project => {
+      const techNames = (project.techBadges || []).map(tb => tb.name).join(', ');
+      return `
+      <div class="project-item">
+        <div class="item-header">
+          <div class="item-title">${escapeHTML(t(project.title))}</div>
+          <div class="tech-stack">${escapeHTML(techNames)}</div>
+        </div>
+        <div class="item-desc">${escapeHTML(getShortDescription(project.description, 180))}</div>
+      </div>
+    `;
     }).join('');
-
-    const summaryText = escapeHTML(
-      t('passionate-developer') || 'Passionate developer with expertise in modern web technologies.'
-    );
-
-    const eduTitle = escapeHTML(t('university-name') || "Bachelor's in Information Technology");
-    const eduUniversity = escapeHTML(t('name-of-university') || 'University of Yemen');
-    const eduGraduated = escapeHTML(t('graduated') || 'Graduated: 2023');
-    const eduFocus = escapeHTML(
-      t('focused-software') || 'Focused on information technology and application development.'
-    );
 
     const experienceLines = [
-      t('doing') || 'Currently working as a software developer',
-      t('collaborated-platform') || 'Collaborated on a Laravel-based platform enabling online store creation',
-      t('enhanced-ui') || 'Enhanced UI using Vue.js, Bootstrap and Tailwind CSS',
-      t('participated-development') || 'Participated in feature development, debugging, and code reviews'
-    ].map(escapeHTML);
-
-    const skillCategories = [
-      { labelKey: 'frontend-development', fallback: 'Frontend Development', skills: cvData.technicalSkills.frontend },
-      { labelKey: 'backend-development', fallback: 'Backend Development', skills: cvData.technicalSkills.backend },
-      { labelKey: 'tools-development', fallback: 'Tools', skills: cvData.technicalSkills.tools }
-    ];
-    const skillsHTML = skillCategories.map(category => {
-      const labelText = t(category.labelKey) || category.fallback;
-      const label = escapeHTML(`${labelText}:`);
-      const list = escapeHTML((category.skills || []).join(', '));
-      return `<li><strong>${label}</strong> ${list}</li>`;
-    }).join('');
+      t('doing'),
+      t('react-next-features'),
+      t('collaborated-platform'),
+      t('enhanced-ui')
+    ].filter(Boolean).map(s => escapeHTML(s).replace(/\.+$/, '')).join('. ') + '.';
 
     const styles = `
+      @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap');
+      @import url('https://fonts.googleapis.com/css2?family=Noto+Naskh+Arabic:wght@400;700&family=Amiri:ital,wght@0,400;0,700;1,400&display=swap');
+
       @page { size: A4; margin: 0; }
       html, body { width: 210mm; height: 297mm; margin: 0; padding: 0; }
-      body { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-      * { box-sizing: border-box; }
-      .page { width: 210mm; height: 297mm; background: #ffffff; color: #000; overflow: hidden; }
-      .container {
-        width: ${contentWidth};
-        margin-left: auto; margin-right: auto;
-        padding: 16mm 12mm;
-        font-family: ${isArabic ? "'Noto Naskh Arabic', 'Amiri', 'Scheherazade', 'Times New Roman', Times, serif" : 'Times, "Times New Roman", serif'};
-        font-size: 11pt; line-height: 1.35;
+      body {
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+        font-family: 'Poppins', sans-serif;
+        background-color: #ffffff;
       }
-      .header { text-align: center; margin-bottom: 10pt; border-bottom: 1pt solid #000; padding-bottom: 8pt; }
-      .name { font-size: 20pt; font-weight: 700; margin: 0 0 6pt 0; letter-spacing: 0.5pt; }
-      .contact { font-size: 10pt; }
+      * { box-sizing: border-box; }
 
-      .section { margin: 12pt 0 14pt; }
-      .section-title { text-align: center; font-size: 12pt; font-weight: 700; margin-bottom: 8pt; font-style: italic; }
-      .section p, .section li, .project-desc { text-align: justify; }
+      .page {
+        width: 210mm;
+        height: 297mm;
+        background: #ffffff;
+        color: #333;
+        overflow: hidden;
+        display: flex;
+        flex-direction: ${isArabic ? 'row-reverse' : 'row'};
+      }
 
-      .skills ul { list-style: disc; padding-${isArabic ? 'right' : 'left'}: 18pt; margin: 0; }
-      .skills li { margin-bottom: 5pt; }
+      /* Sidebar Styles */
+      .sidebar {
+        width: 75mm;
+        height: 297mm;
+        background-color: #112240;
+        color: #ffffff;
+        padding: 12mm 8mm;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+      }
+      .profile-img {
+        width: 45mm;
+        height: 45mm;
+        border-radius: 50%;
+        border: 1.5mm solid #00aaff;
+        margin-bottom: 8mm;
+        object-fit: cover;
+        background-color: #fff;
+      }
+      .sidebar-section {
+        width: 100%;
+        margin-bottom: 6mm;
+      }
+      .sidebar-title {
+        font-size: 13pt;
+        font-weight: 700;
+        color: #00aaff;
+        border-bottom: 1px solid rgba(0, 170, 255, 0.3);
+        padding-bottom: 3pt;
+        margin-bottom: 8pt;
+        text-transform: uppercase;
+        letter-spacing: 0.5pt;
+      }
+      .contact-item {
+        display: flex;
+        align-items: center;
+        gap: 10pt;
+        margin-bottom: 8pt;
+        font-size: 9pt;
+      }
+      .contact-item i {
+        color: #00aaff;
+        width: 14pt;
+        text-align: center;
+        font-size: 11pt;
+      }
+      .contact-item span, .contact-item a {
+        color: #e0e0e0;
+        text-decoration: none;
+      }
+      .skill-item {
+        display: flex;
+        align-items: center;
+        gap: 8pt;
+        margin-bottom: 5pt;
+        font-size: 9.5pt;
+        color: #e0e0e0;
+      }
+      .skill-dot {
+        width: 4pt;
+        height: 4pt;
+        background-color: #00aaff;
+        border-radius: 50%;
+      }
+      .lang-item {
+        margin-bottom: 10pt;
+      }
+      .lang-info {
+        display: flex;
+        justify-content: space-between;
+        font-size: 9pt;
+        margin-bottom: 4pt;
+        color: #e0e0e0;
+      }
+      .progress-bar {
+        height: 4pt;
+        background-color: #1a2a47;
+        border-radius: 2pt;
+        overflow: hidden;
+      }
+      .progress-fill {
+        height: 100%;
+        background-color: #00aaff;
+      }
 
-      .experience .job-header, .project-header { display: flex; justify-content: space-between; align-items: baseline; gap: 8pt; }
-      .job-title { font-size: 11pt; font-weight: 700; }
-      .job-date { font-size: 10pt; font-style: italic; }
-      .project-tech { font-size: 9pt; font-style: italic; color: #666; }
+      /* Main Content Styles */
+      .main-content {
+        flex: 1;
+        padding: 10mm 12mm;
+        height: 297mm;
+        display: flex;
+        flex-direction: column;
+      }
+      .header {
+        margin-bottom: 6mm;
+      }
+      .name {
+        font-size: 32pt;
+        font-weight: 700;
+        color: #112240;
+        margin: 0;
+        line-height: 1;
+      }
+      .professional-title {
+        font-size: 16pt;
+        color: #00aaff;
+        font-weight: 400;
+        margin-top: 4pt;
+      }
+      .section {
+        margin-bottom: 5mm;
+      }
+      .section-title {
+        font-size: 15pt;
+        font-weight: 700;
+        color: #112240;
+        border-bottom: 2pt solid #00aaff;
+        padding-bottom: 2pt;
+        margin-bottom: 6pt;
+        display: flex;
+        align-items: center;
+        gap: 8pt;
+        text-transform: uppercase;
+      }
+      .section-title i {
+        color: #00aaff;
+        font-size: 13pt;
+      }
+      .summary-text {
+        font-size: 10.5pt;
+        line-height: 1.5;
+        text-align: justify;
+        color: #444;
+      }
+      .experience-item, .project-item {
+        margin-bottom: 8pt;
+      }
+      .item-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: baseline;
+        margin-bottom: 3pt;
+      }
+      .item-title {
+        font-weight: 700;
+        font-size: 11.5pt;
+        color: #112240;
+      }
+      .item-subtitle {
+        font-style: italic;
+        font-size: 10pt;
+        color: #666;
+      }
+      .item-desc {
+        font-size: 10pt;
+        line-height: 1.4;
+        text-align: justify;
+        color: #444;
+      }
+      .tech-stack {
+        font-size: 9pt;
+        color: #00aaff;
+        font-weight: 600;
+      }
+      .skills-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 12pt;
+      }
+      .skill-cat-title {
+        font-weight: 700;
+        font-size: 10.5pt;
+        margin-bottom: 3pt;
+        color: #112240;
+      }
+      .skill-list {
+        font-size: 10pt;
+        color: #444;
+        line-height: 1.4;
+      }
 
-      .education .edu-line { margin-bottom: 3pt; }
-
-      [dir='rtl'] .skills ul { padding-right: 18pt; padding-left: 0; }
-      [dir='rtl'] .experience .job-header, [dir='rtl'] .project-header { direction: rtl; }
-      
-      @media print {
-        html, body { width: 210mm; height: 297mm; overflow: hidden; }
-        .page { page-break-inside: avoid; break-inside: avoid; }
-        .section { page-break-inside: avoid; break-inside: avoid; }
+      [dir='rtl'] {
+        font-family: 'Noto Naskh Arabic', serif;
+      }
+      [dir='rtl'] .sidebar-title, [dir='rtl'] .section-title {
+        text-align: right;
+        flex-direction: row-reverse;
+      }
+      [dir='rtl'] .contact-item, [dir='rtl'] .skill-item {
+        flex-direction: row-reverse;
+      }
+      [dir='rtl'] .item-header {
+        flex-direction: row-reverse;
+      }
+      [dir='rtl'] .name, [dir='rtl'] .professional-title {
+        text-align: right;
       }
     `;
-
-    const fullName = escapeHTML(t('full-name') || '');
-    const docTitle = fullName ? fullName + ' CV' : 'CV';
 
     return `<!doctype html>
       <html lang="${lang}" dir="${dir}">
       <head>
         <meta charset="utf-8" />
-        <title>${docTitle}</title>
+        <title>${escapeHTML(t('full-name'))} - CV</title>
+        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
         <style>${styles}</style>
       </head>
       <body>
         <div class="page">
-          <div class="container">
+          <div class="sidebar">
+            <img src="/face.png" class="profile-img" alt="Profile">
+
+            <div class="sidebar-section">
+              <div class="sidebar-title">${escapeHTML(t('contact'))}</div>
+              <div class="contact-item">
+                <i class="fas fa-envelope"></i>
+                <a href="mailto:${cvData.contact.email}">${escapeHTML(cvData.contact.email)}</a>
+              </div>
+              <div class="contact-item">
+                <i class="fas fa-phone"></i>
+                <span dir="ltr">${escapeHTML(cvData.contact.phone)}</span>
+              </div>
+              <div class="contact-item">
+                <i class="fab fa-github"></i>
+                <span>${escapeHTML(githubDisplay)}</span>
+              </div>
+              <div class="contact-item">
+                <i class="fas fa-map-marker-alt"></i>
+                <span>${escapeHTML(t('location'))}</span>
+              </div>
+            </div>
+
+            <div class="sidebar-section">
+              <div class="sidebar-title">${escapeHTML(t('soft-skills'))}</div>
+              ${softSkillsHTML}
+            </div>
+
+            <div class="sidebar-section">
+              <div class="sidebar-title">${escapeHTML(t('languages'))}</div>
+              ${languagesHTML}
+            </div>
+          </div>
+
+          <div class="main-content">
             <div class="header">
-              <h1 class="name">${fullName}</h1>
-              <div class="contact">
-                <div style="margin-bottom:3pt;">${escapeHTML(t('location') || '')} • <span dir="ltr">${escapeHTML(cvData.contact.phone)}</span></div>
-                <div><a href="mailto:${escapeHTML(cvData.contact.email)}" style="color:#000;text-decoration:none;">${escapeHTML(cvData.contact.email)}</a> • ${escapeHTML(githubDisplay)}</div>
+              <h1 class="name">${escapeHTML(t('full-name'))}</h1>
+              <div class="professional-title">${escapeHTML(t('fullStackDeveloper'))}</div>
+            </div>
+
+            <div class="section">
+              <div class="section-title"><i class="fas fa-user"></i> ${escapeHTML(t('professional-summary'))}</div>
+              <div class="summary-text">${escapeHTML(t('passionate-developer'))}</div>
+            </div>
+
+            <div class="section">
+              <div class="section-title"><i class="fas fa-laptop-code"></i> ${escapeHTML(t('technical-skills'))}</div>
+              <div class="skills-grid">
+                ${technicalSkillsHTML}
               </div>
             </div>
 
-            <div class="section summary">
-              <div class="section-title">${escapeHTML(t('professional-summary') || 'Professional Summary')}</div>
-              <p>${summaryText}</p>
-            </div>
-
-            <div class="section skills">
-              <div class="section-title">${escapeHTML(t('top-skills') || 'Top Skills')}</div>
-              <ul>${skillsHTML}</ul>
-            </div>
-
-            <div class="section experience">
-              <div class="section-title">${escapeHTML(t('professional-experience') || 'Work Experience')}</div>
-              <div class="job">
-                <div class="job-header">
-                  <div class="job-title">${escapeHTML(t('software-developer') || 'Software Developer')}</div>
-                  <div class="job-date">2023 - Present</div>
+            <div class="section">
+              <div class="section-title"><i class="fas fa-briefcase"></i> ${escapeHTML(t('experience'))}</div>
+              <div class="experience-item">
+                <div class="item-header">
+                  <div class="item-title">${escapeHTML(t('software-developer'))}</div>
+                  <div class="item-subtitle">2023 - ${escapeHTML(t('present'))}</div>
                 </div>
-                <p>${experienceLines.join('. ')}.</p>
+                <div class="item-desc">${experienceLines}</div>
               </div>
             </div>
 
-            <div class="section projects">
-              <div class="section-title">${escapeHTML(t('projects') || 'Key Projects')}</div>
+            <div class="section">
+              <div class="section-title"><i class="fas fa-project-diagram"></i> ${escapeHTML(t('projects'))}</div>
               ${projectsHTML}
             </div>
 
-            <div class="section education">
-              <div class="section-title">${escapeHTML(t('education') || 'Education')}</div>
-              <div class="edu">
-                <div class="edu-line"><strong>${eduTitle}</strong></div>
-                <div class="edu-line">${eduUniversity}</div>
-                <div class="edu-line">${eduGraduated}</div>
-                <div class="edu-line">${eduFocus}</div>
+            <div class="section">
+              <div class="section-title"><i class="fas fa-graduation-cap"></i> ${escapeHTML(t('education'))}</div>
+              <div class="experience-item">
+                <div class="item-header">
+                  <div class="item-title">${escapeHTML(t('university-name'))}</div>
+                  <div class="item-subtitle">2023</div>
+                </div>
+                <div class="item-desc">${escapeHTML(t('name-of-university'))}</div>
               </div>
-            </div>
-
-            <div class="section additional">
-              <div class="section-title">${escapeHTML(t('additional-qualifications') || 'Additional Qualifications')}</div>
-              <div><strong>${escapeHTML(t('languages') || 'Languages')}:</strong> ${languagesText}</div>
-              <div><strong>${escapeHTML(t('core-competencies') || 'Core Competencies')}:</strong> ${softSkillsText}</div>
             </div>
           </div>
         </div>
@@ -262,7 +468,7 @@ const PrintButton = () => {
 
       const iframeWin = iframe.contentWindow;
       const cleanup = () => {
-        try { document.body.removeChild(iframe); } catch (_) {}
+        try { document.body.removeChild(iframe); } catch (e) { console.error(e); }
         setIsGenerating(false);
       };
 
@@ -278,7 +484,8 @@ const PrintButton = () => {
         try {
           iframeWin.focus();
           iframeWin.print();
-        } catch (_) {
+        } catch (e) {
+          console.error(e);
           doCleanupOnce();
         }
       }, 50);

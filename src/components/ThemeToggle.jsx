@@ -1,9 +1,6 @@
-import { useTranslation } from 'react-i18next';
 import PrintButton from './PrintButton';
 
 const ThemeToggle = ({ theme, onThemeToggle, onLanguageToggle }) => {
-  const { i18n } = useTranslation();
-
   return (
     <div className="theme-language-toggles">
       <button 
