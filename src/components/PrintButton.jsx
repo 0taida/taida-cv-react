@@ -2,6 +2,11 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { cvData } from '../data/cvData';
 
+const ACCENT_BLUE = '#2e5496';
+const COMPANY_TEAL = '#1a7a6d';
+const RULE_GREY = '#b8b8b8';
+const SUB_BULLET_GREY = '#888888';
+
 const PrintButton = () => {
   const { t, i18n } = useTranslation();
   const [isGenerating, setIsGenerating] = useState(false);
@@ -13,6 +18,11 @@ const PrintButton = () => {
       .replace(/>/g, '&gt;')
       .replace(/"/g, '&quot;')
       .replace(/'/g, '&#039;');
+  }
+
+  function formatRichText(text) {
+    if (!text) return '';
+    return escapeHTML(text).replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
   }
 
   function truncateText(text, maxChars = 160) {
@@ -31,7 +41,7 @@ const PrintButton = () => {
     return Boolean(v) && v !== key;
   }
 
-  function getShortDescription(keyOrText, fallbackMax = 160) {
+  function getShortDescription(keyOrText, fallbackMax = 200) {
     if (!keyOrText) return '';
     const shortKey = `${keyOrText}-short`;
     if (tExists(shortKey)) return t(shortKey);
@@ -39,111 +49,386 @@ const PrintButton = () => {
     return truncateText(String(keyOrText), fallbackMax);
   }
 
+  function splitIntoBullets(text, maxBullets = 3) {
+    if (!text) return [];
+    return text
+      .split(/(?<=[.!?])\s+/)
+      .map(s => s.trim())
+      .filter(Boolean)
+      .slice(0, maxBullets);
+  }
+
+  function buildSectionHeading(title) {
+    return `<div class="section-heading"><span>${escapeHTML(title)}</span></div>`;
+  }
+
   function buildPrintHTML() {
     const isArabic = i18n.language && i18n.language.toLowerCase().startsWith('ar');
     const dir = isArabic ? 'rtl' : 'ltr';
     const lang = isArabic ? 'ar' : 'en';
-    const contentWidth = isArabic ? '180mm' : '186mm';
 
-    const githubDisplay = (cvData.contact.github || '').replace(/^https?:\/\//, '');
-    const languagesText = (cvData.languages || [])
-      .map(l => `${escapeHTML(t(l.key))} (${l.level}%)`)
-      .join(', ');
-    const softSkillsText = (cvData.softSkills || [])
-      .slice(0, 8)
-      .map(key => escapeHTML(t(key)))
-      .join(', ');
+    const fullName = escapeHTML(t('full-name') || '');
+    const docTitle = fullName ? `${fullName} CV` : 'CV';
 
-    const projects = (cvData.projects || []).slice(0, 3);
+    const githubUrl = cvData.contact.github || '';
+    const githubDisplay = escapeHTML(githubUrl.replace(/^https?:\/\//, ''));
+    const email = escapeHTML(cvData.contact.email);
+    const phone = escapeHTML(cvData.contact.phone);
+    const locationLabel = escapeHTML(t('location') || '');
+
+    const contactParts = [
+      githubUrl
+        ? `<a href="${escapeHTML(githubUrl)}">${githubDisplay}</a>`
+        : githubDisplay,
+      `<a href="mailto:${email}">${email}</a>`,
+      `<span dir="ltr">${phone}</span>`,
+      locationLabel ? `Location: ${locationLabel}` : ''
+    ].filter(Boolean);
+
+    const summaryText = formatRichText(t('passionate-developer') || '');
+
+    const skillCategories = cvData.printSkillCategories || [];
+    const skillsHTML = skillCategories.map(category => {
+      const label = escapeHTML(t(category.labelKey) || category.labelKey);
+      let skills = [];
+      if (category.type === 'soft') {
+        skills = (cvData.softSkills || []).map(key => t(key));
+      } else if (category.field) {
+        skills = cvData.technicalSkills[category.field] || [];
+      }
+      const list = escapeHTML(skills.join(', '));
+      return `<div class="skills-line"><strong>${label}:</strong> ${list}</div>`;
+    }).join('');
+
+    const exp = cvData.experience || {};
+    const expTitle = escapeHTML(t(exp.titleKey) || '');
+    const expCompany = escapeHTML(t(exp.companyKey) || '');
+    const expDate = escapeHTML(exp.dateRange || '');
+    const expBullets = (exp.bulletKeys || [])
+      .map(key => `<li>${formatRichText(t(key) || '')}</li>`)
+      .join('');
+
+    const edu = cvData.education || {};
+    const eduDegree = escapeHTML(t(edu.degreeKey) || '');
+    const eduUniversity = escapeHTML(t(edu.universityKey) || '');
+    const eduGpa = edu.gpa ? escapeHTML(String(edu.gpa)) : '';
+    const eduDate = escapeHTML(edu.dateRange || '');
+
+    const projects = (cvData.projects || []).slice(0, 5);
     const projectsHTML = projects.map(project => {
       const title = escapeHTML(t(project.title) || project.title);
-      const techNames = (project.techBadges || []).map(tb => tb.name).join(', ');
-      const tech = escapeHTML(techNames);
-      const desc = escapeHTML(getShortDescription(project.description, 170) || '');
+      const techNames = (project.techBadges || []).map(tb => tb.name);
+      const techLine = techNames.length
+        ? `<em>${escapeHTML(techNames.join(' · '))}</em>`
+        : '';
+      const desc = getShortDescription(project.description, 220);
+      const subBullets = splitIntoBullets(desc, 3)
+        .map(line => `<li>${formatRichText(line)}</li>`)
+        .join('');
+
       return `
         <div class="project-entry">
-          <div class="project-header">
-            <div class="project-title"><strong>${title}</strong></div>
-            ${tech ? `<div class="project-tech">${tech}</div>` : ''}
-          </div>
-          <div class="project-desc">${desc}</div>
+          <ul class="bullets project-bullets">
+            <li class="project-title-item">
+              <span class="project-title"><strong>${title}</strong></span>
+              ${techLine ? `<span class="project-sep"> | </span>${techLine}` : ''}
+              ${subBullets ? `<ul class="sub-bullets">${subBullets}</ul>` : ''}
+            </li>
+          </ul>
         </div>
       `;
     }).join('');
 
-    const summaryText = escapeHTML(
-      t('passionate-developer') || 'Passionate developer with expertise in modern web technologies.'
-    );
+    const certifications = cvData.certifications || [];
+    const certificationsHTML = certifications.length
+      ? certifications.map(cert => {
+          const name = escapeHTML(t(cert.nameKey) || cert.name || '');
+          const linkLabel = escapeHTML(t(cert.linkLabelKey) || cert.linkLabel || 'Certification');
+          const link = escapeHTML(cert.url || '#');
+          return `<li>${name}: <a href="${link}">${linkLabel}</a></li>`;
+        }).join('')
+      : '';
 
-    const eduTitle = escapeHTML(t('university-name') || "Bachelor's in Information Technology");
-    const eduUniversity = escapeHTML(t('name-of-university') || 'University of Yemen');
-    const eduGraduated = escapeHTML(t('graduated') || 'Graduated: 2023');
-    const eduFocus = escapeHTML(
-      t('focused-software') || 'Focused on information technology and application development.'
-    );
-
-    const experienceLines = [
-      t('doing') || 'Currently working as a software developer',
-      t('collaborated-platform') || 'Collaborated on a Laravel-based platform enabling online store creation',
-      t('enhanced-ui') || 'Enhanced UI using Vue.js, Bootstrap and Tailwind CSS',
-      t('participated-development') || 'Participated in feature development, debugging, and code reviews'
-    ].map(escapeHTML);
-
-    const skillCategories = [
-      { labelKey: 'frontend-development', fallback: 'Frontend Development', skills: cvData.technicalSkills.frontend },
-      { labelKey: 'backend-development', fallback: 'Backend Development', skills: cvData.technicalSkills.backend },
-      { labelKey: 'tools-development', fallback: 'Tools', skills: cvData.technicalSkills.tools }
-    ];
-    const skillsHTML = skillCategories.map(category => {
-      const labelText = t(category.labelKey) || category.fallback;
-      const label = escapeHTML(`${labelText}:`);
-      const list = escapeHTML((category.skills || []).join(', '));
-      return `<li><strong>${label}</strong> ${list}</li>`;
-    }).join('');
+    const languagesHTML = (cvData.languages || [])
+      .map(langItem => {
+        const name = escapeHTML(t(langItem.key));
+        const proficiency = escapeHTML(
+          langItem.proficiencyKey && tExists(langItem.proficiencyKey)
+            ? t(langItem.proficiencyKey)
+            : `${langItem.level}%`
+        );
+        return `<li><strong>${name}:</strong> ${proficiency}</li>`;
+      })
+      .join('');
 
     const styles = `
-      @page { size: A4; margin: 0; }
-      html, body { width: 210mm; height: 297mm; margin: 0; padding: 0; }
-      body { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-      * { box-sizing: border-box; }
-      .page { width: 210mm; height: 297mm; background: #ffffff; color: #000; overflow: hidden; }
-      .container {
-        width: ${contentWidth};
-        margin-left: auto; margin-right: auto;
-        padding: 16mm 12mm;
-        font-family: ${isArabic ? "'Noto Naskh Arabic', 'Amiri', 'Scheherazade', 'Times New Roman', Times, serif" : 'Times, "Times New Roman", serif'};
-        font-size: 11pt; line-height: 1.35;
+      @page { size: A4; margin: 19mm; }
+      html, body {
+        width: 210mm;
+        margin: 0;
+        padding: 0;
       }
-      .header { text-align: center; margin-bottom: 10pt; border-bottom: 1pt solid #000; padding-bottom: 8pt; }
-      .name { font-size: 20pt; font-weight: 700; margin: 0 0 6pt 0; letter-spacing: 0.5pt; }
-      .contact { font-size: 10pt; }
+      body {
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+        font-family: Arial, Helvetica, Calibri, sans-serif;
+        font-size: 10pt;
+        line-height: 1.32;
+        color: #000000;
+        background: #ffffff;
+      }
+      * { box-sizing: border-box; }
 
-      .section { margin: 12pt 0 14pt; }
-      .section-title { text-align: center; font-size: 12pt; font-weight: 700; margin-bottom: 8pt; font-style: italic; }
-      .section p, .section li, .project-desc { text-align: justify; }
+      .page {
+        width: 210mm;
+        min-height: 297mm;
+        background: #ffffff;
+        padding: 0;
+      }
 
-      .skills ul { list-style: disc; padding-${isArabic ? 'right' : 'left'}: 18pt; margin: 0; }
-      .skills li { margin-bottom: 5pt; }
+      .container {
+        width: 100%;
+        padding: 0;
+      }
 
-      .experience .job-header, .project-header { display: flex; justify-content: space-between; align-items: baseline; gap: 8pt; }
-      .job-title { font-size: 11pt; font-weight: 700; }
-      .job-date { font-size: 10pt; font-style: italic; }
-      .project-tech { font-size: 9pt; font-style: italic; color: #666; }
+      .header {
+        text-align: center;
+        margin-bottom: 12pt;
+      }
 
-      .education .edu-line { margin-bottom: 3pt; }
+      .name {
+        font-family: 'Times New Roman', Times, Georgia, serif;
+        font-size: 22pt;
+        font-weight: 700;
+        margin: 0 0 5pt 0;
+        color: #000000;
+        letter-spacing: 0.2pt;
+      }
 
-      [dir='rtl'] .skills ul { padding-right: 18pt; padding-left: 0; }
-      [dir='rtl'] .experience .job-header, [dir='rtl'] .project-header { direction: rtl; }
-      
+      .contact {
+        font-size: 9.5pt;
+        line-height: 1.4;
+        color: #000000;
+      }
+
+      .contact a {
+        color: ${ACCENT_BLUE};
+        text-decoration: underline;
+      }
+
+      .contact .sep {
+        margin: 0 5pt;
+        color: #000000;
+        text-decoration: none;
+      }
+
+      .section {
+        margin-bottom: 9pt;
+      }
+
+      .section-heading {
+        display: flex;
+        align-items: center;
+        margin-bottom: 4pt;
+      }
+
+      .section-heading span {
+        color: ${ACCENT_BLUE};
+        font-weight: 700;
+        font-size: 11pt;
+        white-space: nowrap;
+        margin-${isArabic ? 'left' : 'right'}: 8pt;
+      }
+
+      .section-heading::after {
+        content: '';
+        flex: 1;
+        height: 0.6pt;
+        background: ${RULE_GREY};
+      }
+
+      .summary p {
+        margin: 0;
+        text-align: justify;
+      }
+
+      .skills-line {
+        margin: 1.5pt 0;
+        text-align: justify;
+      }
+
+      .exp-row {
+        display: grid;
+        grid-template-columns: 1fr 1fr 1fr;
+        align-items: baseline;
+        gap: 6pt;
+        margin-bottom: 3pt;
+      }
+
+      .exp-title {
+        font-weight: 700;
+        justify-self: start;
+      }
+
+      .exp-company {
+        font-style: italic;
+        color: ${COMPANY_TEAL};
+        text-align: center;
+        justify-self: center;
+      }
+
+      .exp-date {
+        justify-self: end;
+        white-space: nowrap;
+      }
+
+      .edu-row {
+        display: grid;
+        grid-template-columns: ${edu.gpa ? '1.1fr 1.2fr auto auto' : '1.1fr 1.2fr auto'};
+        align-items: baseline;
+        gap: 8pt;
+      }
+
+      .edu-degree {
+        font-weight: 700;
+        font-style: italic;
+        justify-self: start;
+      }
+
+      .edu-university {
+        text-decoration: underline;
+        text-align: center;
+        justify-self: center;
+      }
+
+      .edu-gpa {
+        font-weight: 700;
+        white-space: nowrap;
+        justify-self: end;
+      }
+
+      .edu-date {
+        white-space: nowrap;
+        justify-self: end;
+      }
+
+      ul.bullets {
+        list-style: none;
+        padding: 0;
+        margin: 0;
+      }
+
+      ul.bullets > li {
+        position: relative;
+        padding-${isArabic ? 'right' : 'left'}: 11pt;
+        margin-bottom: 2pt;
+        text-align: justify;
+      }
+
+      ul.bullets > li::before {
+        content: '';
+        position: absolute;
+        ${isArabic ? 'right' : 'left'}: 0;
+        top: 5pt;
+        width: 4.5pt;
+        height: 4.5pt;
+        border-radius: 50%;
+        background: ${ACCENT_BLUE};
+      }
+
+      ul.sub-bullets {
+        list-style: none;
+        padding: 0;
+        margin: 2pt 0 0;
+      }
+
+      ul.sub-bullets > li {
+        position: relative;
+        padding-${isArabic ? 'right' : 'left'}: 10pt;
+        margin-bottom: 1.5pt;
+        text-align: justify;
+      }
+
+      ul.sub-bullets > li::before {
+        content: '–';
+        position: absolute;
+        ${isArabic ? 'right' : 'left'}: 0;
+        top: 0;
+        color: ${SUB_BULLET_GREY};
+        font-weight: 400;
+      }
+
+      .project-entry {
+        margin-bottom: 4pt;
+      }
+
+      .project-title-item::before {
+        top: 4pt;
+      }
+
+      .project-title {
+        font-weight: 700;
+      }
+
+      .project-sep {
+        color: #000000;
+      }
+
+      .project-title-item em {
+        font-style: italic;
+      }
+
+      .languages-inline {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0;
+        list-style: none;
+        padding: 0;
+        margin: 0;
+      }
+
+      .languages-inline > li {
+        position: relative;
+        padding-${isArabic ? 'right' : 'left'}: 11pt;
+        margin-${isArabic ? 'left' : 'right'}: 14pt;
+      }
+
+      .languages-inline > li::before {
+        content: '';
+        position: absolute;
+        ${isArabic ? 'right' : 'left'}: 0;
+        top: 5pt;
+        width: 4.5pt;
+        height: 4.5pt;
+        border-radius: 50%;
+        background: ${ACCENT_BLUE};
+      }
+
+      .certifications a {
+        color: ${ACCENT_BLUE};
+        text-decoration: underline;
+      }
+
+      [dir='rtl'] .exp-row,
+      [dir='rtl'] .edu-row {
+        direction: rtl;
+      }
+
       @media print {
-        html, body { width: 210mm; height: 297mm; overflow: hidden; }
-        .page { page-break-inside: avoid; break-inside: avoid; }
+        html, body { width: 210mm; }
+        .page { page-break-inside: avoid; }
         .section { page-break-inside: avoid; break-inside: avoid; }
       }
     `;
 
-    const fullName = escapeHTML(t('full-name') || '');
-    const docTitle = fullName ? fullName + ' CV' : 'CV';
+    const certificationsSection = certificationsHTML
+      ? `
+        <div class="section certifications">
+          ${buildSectionHeading(t('certifications') || 'Certifications')}
+          <ul class="bullets">${certificationsHTML}</ul>
+        </div>
+      `
+      : '';
 
     return `<!doctype html>
       <html lang="${lang}" dir="${dir}">
@@ -158,51 +443,50 @@ const PrintButton = () => {
             <div class="header">
               <h1 class="name">${fullName}</h1>
               <div class="contact">
-                <div style="margin-bottom:3pt;">${escapeHTML(t('location') || '')} • <span dir="ltr">${escapeHTML(cvData.contact.phone)}</span></div>
-                <div><a href="mailto:${escapeHTML(cvData.contact.email)}" style="color:#000;text-decoration:none;">${escapeHTML(cvData.contact.email)}</a> • ${escapeHTML(githubDisplay)}</div>
+                ${contactParts.join('<span class="sep">|</span>')}
               </div>
             </div>
 
             <div class="section summary">
-              <div class="section-title">${escapeHTML(t('professional-summary') || 'Professional Summary')}</div>
+              ${buildSectionHeading(t('summary') || 'Summary')}
               <p>${summaryText}</p>
             </div>
 
             <div class="section skills">
-              <div class="section-title">${escapeHTML(t('top-skills') || 'Top Skills')}</div>
-              <ul>${skillsHTML}</ul>
+              ${buildSectionHeading(t('skills') || 'Skills')}
+              ${skillsHTML}
             </div>
 
             <div class="section experience">
-              <div class="section-title">${escapeHTML(t('professional-experience') || 'Work Experience')}</div>
-              <div class="job">
-                <div class="job-header">
-                  <div class="job-title">${escapeHTML(t('software-developer') || 'Software Developer')}</div>
-                  <div class="job-date">2023 - Present</div>
-                </div>
-                <p>${experienceLines.join('. ')}.</p>
+              ${buildSectionHeading(t('professional-experience') || 'Professional Experience')}
+              <div class="exp-row">
+                <div class="exp-title">${expTitle}</div>
+                <div class="exp-company">${expCompany}</div>
+                <div class="exp-date">${expDate}</div>
+              </div>
+              <ul class="bullets">${expBullets}</ul>
+            </div>
+
+            <div class="section education">
+              ${buildSectionHeading(t('education') || 'Education')}
+              <div class="edu-row">
+                <div class="edu-degree">${eduDegree}</div>
+                <div class="edu-university">${eduUniversity}</div>
+                ${eduGpa ? `<div class="edu-gpa">GPA: ${eduGpa}</div>` : ''}
+                <div class="edu-date">${eduDate}</div>
               </div>
             </div>
 
             <div class="section projects">
-              <div class="section-title">${escapeHTML(t('projects') || 'Key Projects')}</div>
+              ${buildSectionHeading(t('projects') || 'Projects')}
               ${projectsHTML}
             </div>
 
-            <div class="section education">
-              <div class="section-title">${escapeHTML(t('education') || 'Education')}</div>
-              <div class="edu">
-                <div class="edu-line"><strong>${eduTitle}</strong></div>
-                <div class="edu-line">${eduUniversity}</div>
-                <div class="edu-line">${eduGraduated}</div>
-                <div class="edu-line">${eduFocus}</div>
-              </div>
-            </div>
+            ${certificationsSection}
 
-            <div class="section additional">
-              <div class="section-title">${escapeHTML(t('additional-qualifications') || 'Additional Qualifications')}</div>
-              <div><strong>${escapeHTML(t('languages') || 'Languages')}:</strong> ${languagesText}</div>
-              <div><strong>${escapeHTML(t('core-competencies') || 'Core Competencies')}:</strong> ${softSkillsText}</div>
+            <div class="section languages-section">
+              ${buildSectionHeading(t('languages') || 'Languages')}
+              <ul class="languages-inline">${languagesHTML}</ul>
             </div>
           </div>
         </div>
@@ -222,13 +506,11 @@ const PrintButton = () => {
         const printWindow = window.open('', '_blank');
         if (!printWindow) throw new Error('Popup blocked');
 
-        // Inject auto-print script into the HTML to print from the child window on load
         const autoPrintHtml = html.replace(
           '</body>',
           `<script>(function(){
             function onReady(cb){ if(document.readyState==='complete'||document.readyState==='interactive'){ setTimeout(cb,0); } else { window.addEventListener('load', cb, { once: true }); } }
             onReady(function(){ setTimeout(function(){ try { window.focus(); window.print(); } catch(e) {} }, 300); });
-            // Do not auto-close; let the user close after printing to avoid mobile browser issues
           })();</script></body>`
         );
 
@@ -236,7 +518,6 @@ const PrintButton = () => {
         printWindow.document.write(autoPrintHtml);
         printWindow.document.close();
 
-        // Release UI state shortly after opening the print window
         setTimeout(() => setIsGenerating(false), 500);
         return;
       }
@@ -266,14 +547,14 @@ const PrintButton = () => {
         setIsGenerating(false);
       };
 
-      // Attempt reliable cleanup after printing
       let cleanupDone = false;
       const doCleanupOnce = () => {
-        if (cleanupDone) return; cleanupDone = true; cleanup();
+        if (cleanupDone) return;
+        cleanupDone = true;
+        cleanup();
       };
       iframeWin.onafterprint = doCleanupOnce;
 
-      // Some browsers need a small delay before print
       setTimeout(() => {
         try {
           iframeWin.focus();
@@ -283,7 +564,6 @@ const PrintButton = () => {
         }
       }, 50);
 
-      // Fallback cleanup if afterprint does not fire
       setTimeout(doCleanupOnce, 3000);
     } catch (error) {
       console.error('Print failed:', error);
@@ -305,5 +585,3 @@ const PrintButton = () => {
 };
 
 export default PrintButton;
-
-

@@ -7,6 +7,34 @@ export const cvData = {
     github: 'https://github.com/0taida',
     location: 'location'
   },
+
+  experience: {
+    titleKey: 'software-developer',
+    companyKey: 'doing-company',
+    dateRange: '2023 - Present',
+    bulletKeys: [
+      'doing',
+      'collaborated-platform',
+      'react-next-features',
+      'participated-development'
+    ]
+  },
+
+  education: {
+    degreeKey: 'university-name',
+    universityKey: 'name-of-university',
+    gpa: null,
+    dateRange: '2023'
+  },
+
+  certifications: [],
+
+  printSkillCategories: [
+    { labelKey: 'skill-backend', field: 'backend' },
+    { labelKey: 'skill-frontend', field: 'frontend' },
+    { labelKey: 'skill-tools', field: 'tools' },
+    { labelKey: 'skill-soft', type: 'soft' }
+  ],
   
   softSkills: [
     "analytical-skills", "teamwork", "problem-solving", "communication",
@@ -15,8 +43,8 @@ export const cvData = {
   ],
   
   languages: [
-    { key: 'english', level: 90 },
-    { key: 'arabic', level: 100 }
+    { key: 'arabic', level: 100, proficiencyKey: 'arabic-proficiency' },
+    { key: 'english', level: 90, proficiencyKey: 'english-proficiency' }
   ],
   
   technicalSkills: {
