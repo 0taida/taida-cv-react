@@ -26,6 +26,25 @@
   box-shadow: inset 0 4px 10px rgba(0, 0, 0, 0.2);
 }
 
+/* Lucide icon base styles */
+.cv-icon {
+  flex-shrink: 0;
+  stroke: currentColor;
+}
+
+.cv-icon-spin {
+  animation: cv-icon-spin 1s linear infinite;
+}
+
+@keyframes cv-icon-spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+.section-title .cv-icon {
+  color: #00aaff;
+}
+
 /* Section title gradient text */
 .section-title-gradient {
   background: linear-gradient(45deg, #00aaff, #36c6da);
@@ -188,7 +207,7 @@
   cursor: pointer;
 }
 
-.project-link-button i {
+.project-link-button .cv-icon {
   font-size: 0.9rem;
   line-height: 1;
   margin: 0;
@@ -222,7 +241,7 @@
   text-decoration: none;
 }
 
-.tech-badge i {
+.tech-badge .cv-icon {
   font-size: 0.9rem;
 }
 
@@ -511,7 +530,7 @@ body.light-theme .contact-info h3 {
   color: #000000 !important;
 }
 
-body.light-theme .contact-info ul li i {
+body.light-theme .contact-info ul li .cv-icon {
   color: #555555 !important;
 }
 
@@ -603,7 +622,7 @@ body[dir="rtl"] .section-title-underline::after {
   max-width: 100%;
 }
 
-.contact-info ul li i {
+.contact-info ul li .cv-icon {
   color: #00aaff;
   min-width: 20px;
   flex-shrink: 0;
@@ -671,7 +690,7 @@ body[dir="rtl"] .contact-info ul li {
   justify-content: flex-start;
 }
 
-body[dir="rtl"] .contact-info ul li i {
+body[dir="rtl"] .contact-info ul li .cv-icon {
   order: -1;
   margin-left: 10px;
   margin-right: 0;
@@ -982,7 +1001,7 @@ body[dir="rtl"] .section:hover .section-title::after {
     font-size: 1.3rem !important;
     gap: 0.3rem !important;
   }
-  .section-title i {
+  .section-title .cv-icon {
     font-size: 1.1rem !important;
   }
   .contact-info h3,
@@ -1002,7 +1021,7 @@ body[dir="rtl"] .section:hover .section-title::after {
     font-size: 0.8rem !important;
     padding: 0.15rem 0.5rem !important;
   }
-  .project-header i {
+  .project-header .cv-icon {
     font-size: 0.9rem !important;
   }
   /* Theme/Language toggle placement */
@@ -1136,7 +1155,7 @@ body[dir="rtl"] .section:hover .section-title::after {
     font-size: 11pt !important;
   }
   
-  .contact-info ul li i {
+  .contact-info ul li .cv-icon {
     color: #333 !important;
   }
   
@@ -1316,7 +1335,7 @@ body.printing-pdf,
   font-size: 11pt !important;
 }
 
-.printing-pdf .contact-info ul li i {
+.printing-pdf .contact-info ul li .cv-icon {
   color: #007bff !important;
 }
 

@@ -1,76 +1,40 @@
 import { useTranslation } from 'react-i18next';
+import Icon from './Icon';
 
 const Projects = ({ projects }) => {
   const { t } = useTranslation();
 
-  // Default projects if not provided
   const defaultProjects = [
     {
       title: 'maraqi-families',
       description: 'maraqi-families-desc',
       link: 'https://maraqi.cloud/',
-      linkIcon: 'fas fa-external-link-alt',
+      linkIcon: 'ExternalLink',
       techBadges: [
-        { name: 'Next.js', icon: 'fab fa-react' },
-        { name: 'TypeScript', icon: 'fab fa-js' },
-        { name: 'Prisma', icon: 'fas fa-database' }
+        { name: 'Next.js', icon: 'Atom' },
+        { name: 'TypeScript', icon: 'FileCode2' },
+        { name: 'Prisma', icon: 'Database' }
       ]
     },
     {
       title: 'rai-platform',
       description: 'rai-platform-desc',
       link: 'https://raiplatform.net/',
-      linkIcon: 'fas fa-external-link-alt',
+      linkIcon: 'ExternalLink',
       techBadges: [
-        { name: 'Vue.js', icon: 'fab fa-vuejs' },
-        { name: 'Django', icon: 'fab fa-python' }
+        { name: 'Vue.js', icon: 'Layers' },
+        { name: 'Django', icon: 'Code2' }
       ]
     },
     {
-      title: 'notification-system',
-      description: 'notification-system-desc',
+      title: 'madarat-alafiq',
+      description: 'madarat-alafiq-desc',
+      link: 'https://madartaalafiq.com/',
+      linkIcon: 'ExternalLink',
       techBadges: [
-        { name: 'Next.js', icon: 'fab fa-react' },
-        { name: 'TypeScript', icon: 'fab fa-js' },
-        { name: 'Prisma', icon: 'fas fa-database' }
+        { name: 'Next.js', icon: 'Atom' }
       ]
-    },
-    // {
-    //   title: 'sms-project',
-    //   description: 'sms-project-desc',
-    //   techBadges: [
-    //     { name: 'React', icon: 'fab fa-react' },
-    //     { name: 'Express.js', icon: 'fab fa-node-js' }
-    //   ]
-    // },
-    // {
-    //   title: 'docker-explorer',
-    //   description: 'docker-explorer-desc',
-    //   techBadges: [
-    //     { name: 'Remix.js', icon: 'fab fa-react' }
-    //   ]
-    // },
-    {
-      title: 'simple-chat-app',
-      description: 'developed-chat-app',
-      techBadges: [
-        { name: 'Flutter', icon: 'fas fa-mobile-alt' }
-      ]
-    },
-    {
-      title: 'opencv-project',
-      description: 'opencv-desc',
-      techBadges: [
-        { name: 'Python', icon: 'fab fa-python' }
-      ]
-    },
-    // {
-    //   title: 'proxy-project',
-    //   description: 'proxy-desc',
-    //   techBadges: [
-    //     { name: 'Caddy', icon: 'fas fa-server' }
-    //   ]
-    // }
+    }
   ];
 
   const projectsList = projects || defaultProjects;
@@ -78,7 +42,7 @@ const Projects = ({ projects }) => {
   return (
     <section className="section section-gradient section-hover-effect animate-section-4">
       <h2 className="section-title section-title-gradient section-title-underline">
-        <i className="fas fa-code-branch"></i>
+        <Icon name="GitBranch" size="xl" />
         <span>{t('projects')}</span>
       </h2>
 
@@ -93,13 +57,13 @@ const Projects = ({ projects }) => {
                   rel="noopener noreferrer"
                   className="project-link-button"
                 >
-                  <i className={project.linkIcon}></i>
+                  <Icon name={project.linkIcon} size="sm" />
                 </a>
               )}
               <h3>{t(project.title)}</h3>
               {project.techBadges.map((tech, techIndex) => (
                 <span key={techIndex} className="tech-badge">
-                  <i className={tech.icon}></i>
+                  <Icon name={tech.icon} size="sm" />
                   {tech.name}
                 </span>
               ))}

@@ -11,7 +11,7 @@ export const cvData = {
   experience: {
     titleKey: 'software-developer',
     companyKey: 'doing-company',
-    dateRange: '2023 - Present',
+    dateRange: '2023 - 2026',
     bulletKeys: [
       'doing',
       'collaborated-platform',
@@ -58,67 +58,31 @@ export const cvData = {
       title: 'maraqi-families',
       description: 'maraqi-families-desc',
       link: 'https://maraqi.cloud/',
-      linkIcon: 'fas fa-external-link-alt',
+      linkIcon: 'ExternalLink',
       techBadges: [
-        { name: 'Next.js', icon: 'fab fa-react' },
-        { name: 'TypeScript', icon: 'fab fa-js' },
-        { name: 'Prisma', icon: 'fas fa-database' }
+        { name: 'Next.js', icon: 'Atom' },
+        { name: 'TypeScript', icon: 'FileCode2' },
+        { name: 'Prisma', icon: 'Database' }
       ]
     },
     {
       title: 'rai-platform',
       description: 'rai-platform-desc',
       link: 'https://raiplatform.net/',
-      linkIcon: 'fas fa-external-link-alt',
+      linkIcon: 'ExternalLink',
       techBadges: [
-        { name: 'Vue.js', icon: 'fab fa-vuejs' },
-        { name: 'Django', icon: 'fab fa-python' }
+        { name: 'Vue.js', icon: 'Layers' },
+        { name: 'Django', icon: 'Code2' }
       ]
     },
     {
-      title: 'notification-system',
-      description: 'notification-system-desc',
+      title: 'madarat-alafiq',
+      description: 'madarat-alafiq-desc',
+      link: 'https://madartaalafiq.com/',
+      linkIcon: 'ExternalLink',
       techBadges: [
-        { name: 'Next.js', icon: 'fab fa-react' },
-        { name: 'TypeScript', icon: 'fab fa-js' },
-        { name: 'Prisma', icon: 'fas fa-database' }
+        { name: 'Next.js', icon: 'Atom' }
       ]
-    },
-    // {
-    //   title: 'sms-project',
-    //   description: 'sms-project-desc',
-    //   techBadges: [
-    //     { name: 'React', icon: 'fab fa-react' },
-    //     { name: 'Express.js', icon: 'fab fa-node-js' }
-    //   ]
-    // },
-    // {
-    //   title: 'docker-explorer',
-    //   description: 'docker-explorer-desc',
-    //   techBadges: [
-    //     { name: 'Remix.js', icon: 'fab fa-react' }
-    //   ]
-    // },
-    {
-      title: 'simple-chat-app',
-      description: 'developed-chat-app',
-      techBadges: [
-        { name: 'Flutter', icon: 'fas fa-mobile-alt' }
-      ]
-    },
-    {
-      title: 'opencv-project',
-      description: 'opencv-desc',
-      techBadges: [
-        { name: 'Python', icon: 'fab fa-python' }
-      ]
-    },
-    // {
-    //   title: 'proxy-project',
-    //   description: 'proxy-desc',
-    //   techBadges: [
-    //     { name: 'Caddy', icon: 'fas fa-server' }
-    //   ]
-    // }
+    }
   ]
 }; 

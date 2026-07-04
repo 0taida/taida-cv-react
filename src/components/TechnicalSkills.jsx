@@ -1,9 +1,9 @@
 import { useTranslation } from 'react-i18next';
+import Icon from './Icon';
 
 const TechnicalSkills = ({ skillsData }) => {
   const { t } = useTranslation();
 
-  // Default skills if not provided
   const defaultSkillsData = {
     frontend: ["HTML", "CSS", "JavaScript", "TypeScript", "React", "Vue.js", "Bootstrap", "Tailwind CSS"],
     backend: ["Node.js", "PHP", "Laravel", "MySQL", "PostgreSQL"],
@@ -16,7 +16,7 @@ const TechnicalSkills = ({ skillsData }) => {
     <div className="skills-container">
       <section className="section section-gradient section-hover-effect animate-section-3">
         <h2 className="section-title section-title-gradient section-title-underline">
-          <i className="fas fa-laptop-code"></i>
+          <Icon name="Laptop" size="xl" />
           <span>{t('frontend-skills')}</span>
         </h2>
         <ul className="flex flex-wrap gap-2 list-none">
@@ -33,7 +33,7 @@ const TechnicalSkills = ({ skillsData }) => {
 
       <section className="section section-gradient section-hover-effect animate-section-3">
         <h2 className="section-title section-title-gradient section-title-underline">
-          <i className="fas fa-server"></i>
+          <Icon name="Server" size="xl" />
           <span>{t('backend-skills')}</span>
         </h2>
         <ul className="flex flex-wrap gap-2 list-none">
@@ -50,7 +50,7 @@ const TechnicalSkills = ({ skillsData }) => {
 
       <section className="section section-gradient section-hover-effect animate-section-3">
         <h2 className="section-title section-title-gradient section-title-underline">
-          <i className="fas fa-tools"></i>
+          <Icon name="Wrench" size="xl" />
           <span>{t('tools-technologies')}</span>
         </h2>
         <ul className="flex flex-wrap gap-2 list-none">

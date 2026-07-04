@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { cvData } from '../data/cvData';
+import Icon from './Icon';
 
 const ACCENT_BLUE = '#2e5496';
 const COMPANY_TEAL = '#1a7a6d';
@@ -579,7 +580,7 @@ const PrintButton = () => {
       title={t('print-cv', 'Print CV')}
       disabled={isGenerating}
     >
-      <i className={`fas ${isGenerating ? 'fa-spinner fa-spin' : 'fa-print'}`}></i>
+      <Icon name={isGenerating ? 'Loader2' : 'Printer'} size="md" spin={isGenerating} />
     </button>
   );
 };

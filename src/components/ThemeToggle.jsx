@@ -1,22 +1,20 @@
-import { useTranslation } from 'react-i18next';
 import PrintButton from './PrintButton';
+import Icon from './Icon';
 
 const ThemeToggle = ({ theme, onThemeToggle, onLanguageToggle }) => {
-  const { i18n } = useTranslation();
-
   return (
     <div className="theme-language-toggles">
       <button 
         onClick={onThemeToggle}
         className="theme-toggle-button"
       >
-        <i className={`fas ${theme === 'dark' ? 'fa-moon' : 'fa-sun'}`}></i>
+        <Icon name={theme === 'dark' ? 'Moon' : 'Sun'} size="md" />
       </button>
       <button 
         onClick={onLanguageToggle}
         className="theme-toggle-button"
       >
-        <i className="fas fa-globe"></i>
+        <Icon name="Globe" size="md" />
       </button>
       <PrintButton />
     </div>

@@ -1,9 +1,9 @@
 import { useTranslation } from 'react-i18next';
+import Icon from './Icon';
 
 const ContactInfo = ({ contactData }) => {
   const { t } = useTranslation();
 
-  // Default contact data if not provided
   const defaultContactData = {
     email: 'taida.dream@gmail.com',
     phone: '+967774126583',
@@ -21,7 +21,7 @@ const ContactInfo = ({ contactData }) => {
         </h3>
         <ul>
           <li className="animate-fade-in-delayed ">
-            <i className="fas fa-envelope"></i>
+            <Icon name="Mail" size="md" />
             <a
               href={`mailto:${data.email}`}
               dir="ltr"
@@ -31,7 +31,7 @@ const ContactInfo = ({ contactData }) => {
             </a>
           </li>
           <li className="animate-fade-in-delayed">
-            <i className="fas fa-phone"></i>
+            <Icon name="Phone" size="md" />
             <a 
               href={`tel:${data.phone}`}
               dir="ltr" 
@@ -41,7 +41,7 @@ const ContactInfo = ({ contactData }) => {
             </a>
           </li>
           <li className="animate-fade-in-delayed">
-            <i className="fab fa-github"></i>
+            <Icon name="Code2" size="md" />
             <a 
               href={data.github}
               target="_blank" 
@@ -52,7 +52,7 @@ const ContactInfo = ({ contactData }) => {
             </a>
           </li>
           <li className="animate-fade-in-delayed">
-            <i className="fas fa-map-marker-alt"></i>
+            <Icon name="MapPin" size="md" />
             <span>{t(data.location)}</span>
           </li>
         </ul>
