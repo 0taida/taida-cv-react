@@ -1,5 +1,6 @@
 import {
   Atom,
+  Box,
   Briefcase,
   Code2,
   Database,
@@ -8,6 +9,7 @@ import {
   GitBranch,
   Globe,
   GraduationCap,
+  Image,
   Laptop,
   Layers,
   Loader2,
@@ -17,14 +19,18 @@ import {
   Phone,
   Printer,
   Server,
+  Shield,
+  Sparkles,
   Star,
   Sun,
   UserRound,
   Wrench,
+  Zap,
 } from 'lucide-react';
 
 const ICON_MAP = {
   Atom,
+  Box,
   Briefcase,
   Code2,
   Database,
@@ -33,6 +39,7 @@ const ICON_MAP = {
   GitBranch,
   Globe,
   GraduationCap,
+  Image,
   Laptop,
   Layers,
   Loader2,
@@ -42,10 +49,13 @@ const ICON_MAP = {
   Phone,
   Printer,
   Server,
+  Shield,
+  Sparkles,
   Star,
   Sun,
   UserRound,
   Wrench,
+  Zap,
 };
 
 const ICON_SIZES = {

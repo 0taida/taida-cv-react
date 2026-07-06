@@ -62,7 +62,11 @@ export const cvData = {
       techBadges: [
         { name: 'Next.js', icon: 'Atom' },
         { name: 'TypeScript', icon: 'FileCode2' },
-        { name: 'Prisma', icon: 'Database' }
+        { name: 'Prisma', icon: 'Database' },
+        { name: 'PostgreSQL', icon: 'Database' },
+        { name: 'Tailwind CSS', icon: 'Layers' },
+        { name: 'ImageKit', icon: 'Image' },
+        { name: 'JWT', icon: 'Shield' }
       ]
     },
     {
@@ -71,8 +75,14 @@ export const cvData = {
       link: 'https://raiplatform.net/',
       linkIcon: 'ExternalLink',
       techBadges: [
-        { name: 'Vue.js', icon: 'Layers' },
-        { name: 'Django', icon: 'Code2' }
+        { name: 'Django', icon: 'Code2' },
+        { name: 'DRF', icon: 'Code2' },
+        { name: 'Vue 3', icon: 'Layers' },
+        { name: 'MySQL', icon: 'Database' },
+        { name: 'Gemini AI', icon: 'Sparkles' },
+        { name: 'Vite', icon: 'Zap' },
+        { name: 'Pinia', icon: 'Box' },
+        { name: 'Tailwind CSS', icon: 'Layers' }
       ]
     },
     {
@@ -81,7 +91,12 @@ export const cvData = {
       link: 'https://madartaalafiq.com/',
       linkIcon: 'ExternalLink',
       techBadges: [
-        { name: 'Next.js', icon: 'Atom' }
+        { name: 'Next.js', icon: 'Atom' },
+        { name: 'TypeScript', icon: 'FileCode2' },
+        { name: 'Tailwind CSS', icon: 'Layers' },
+        { name: 'next-intl', icon: 'Globe' },
+        { name: 'GSAP', icon: 'Zap' },
+        { name: 'Motion', icon: 'Sparkles' }
       ]
     }
   ]

@@ -50,13 +50,28 @@ const PrintButton = () => {
     return truncateText(String(keyOrText), fallbackMax);
   }
 
-  function splitIntoBullets(text, maxBullets = 3) {
+  function splitIntoBullets(text, maxBullets = 5) {
     if (!text) return [];
+    const dashBullets = text
+      .split('\n')
+      .map(s => s.trim())
+      .filter(s => s.startsWith('-'))
+      .map(s => s.replace(/^-\s*/, ''));
+    if (dashBullets.length > 0) return dashBullets.slice(0, maxBullets);
     return text
       .split(/(?<=[.!?])\s+/)
       .map(s => s.trim())
       .filter(Boolean)
       .slice(0, maxBullets);
+  }
+
+  function getProjectBullets(descriptionKey, maxBullets = 5) {
+    if (!descriptionKey) return [];
+    if (tExists(descriptionKey)) {
+      const bullets = splitIntoBullets(t(descriptionKey), maxBullets);
+      if (bullets.length > 0) return bullets;
+    }
+    return splitIntoBullets(getShortDescription(descriptionKey, 220), maxBullets);
   }
 
   function buildSectionHeading(title) {
@@ -123,7 +138,7 @@ const PrintButton = () => {
         ? `<em>${escapeHTML(techNames.join(' · '))}</em>`
         : '';
       const desc = getShortDescription(project.description, 220);
-      const subBullets = splitIntoBullets(desc, 3)
+      const subBullets = getProjectBullets(project.description, 5)
         .map(line => `<li>${formatRichText(line)}</li>`)
         .join('');
 
