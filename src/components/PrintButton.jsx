@@ -94,11 +94,13 @@ const PrintButton = () => {
 
     const contactParts = [
       githubUrl
-        ? `<a href="${escapeHTML(githubUrl)}">${githubDisplay}</a>`
-        : githubDisplay,
-      `<a href="mailto:${email}">${email}</a>`,
-      `<span dir="ltr">${phone}</span>`,
-      locationLabel ? `Location: ${locationLabel}` : ''
+        ? `<span class="contact-item"><a href="${escapeHTML(githubUrl)}">${githubDisplay}</a></span>`
+        : `<span class="contact-item">${githubDisplay}</span>`,
+      `<span class="contact-item"><a href="mailto:${email}">${email}</a></span>`,
+      `<span class="contact-item" dir="ltr">${phone}</span>`,
+      locationLabel
+        ? `<span class="contact-item">${isArabic ? locationLabel : `Location: ${locationLabel}`}</span>`
+        : ''
     ].filter(Boolean);
 
     const summaryText = formatRichText(t('passionate-developer') || '');
@@ -120,14 +122,15 @@ const PrintButton = () => {
     const expTitle = escapeHTML(t(exp.titleKey) || '');
     const expCompany = escapeHTML(t(exp.companyKey) || '');
     const expDate = escapeHTML(exp.dateRange || '');
-    const expBullets = (exp.bulletKeys || [])
-      .map(key => `<li>${formatRichText(t(key) || '')}</li>`)
+    const expBullets = (exp.bullets || [])
+      .map(bullet => `<li>${formatRichText(t(bullet.key) || '')}</li>`)
       .join('');
 
     const edu = cvData.education || {};
     const eduDegree = escapeHTML(t(edu.degreeKey) || '');
     const eduUniversity = escapeHTML(t(edu.universityKey) || '');
     const eduGpa = edu.gpa ? escapeHTML(String(edu.gpa)) : '';
+    const gpaLabel = escapeHTML(t('gpa') || 'GPA');
     const eduDate = escapeHTML(edu.dateRange || '');
 
     const projects = (cvData.projects || []).slice(0, 5);
@@ -138,7 +141,7 @@ const PrintButton = () => {
         ? `<em>${escapeHTML(techNames.join(' · '))}</em>`
         : '';
       const desc = getShortDescription(project.description, 220);
-      const subBullets = getProjectBullets(project.description, 5)
+      const subBullets = getProjectBullets(project.description, 4)
         .map(line => `<li>${formatRichText(line)}</li>`)
         .join('');
 
@@ -178,9 +181,10 @@ const PrintButton = () => {
       .join('');
 
     const styles = `
-      @page { size: A4; margin: 19mm; }
+      @page { size: A4; margin: 8mm; }
       html, body {
-        width: 210mm;
+        width: auto;
+        max-width: 100%;
         margin: 0;
         padding: 0;
       }
@@ -196,18 +200,21 @@ const PrintButton = () => {
       * { box-sizing: border-box; }
 
       .page {
-        width: 210mm;
-        min-height: 297mm;
+        width: 100%;
+        min-height: auto;
         background: #ffffff;
         padding: 0;
       }
 
       .container {
         width: 100%;
+        max-width: 100%;
         padding: 0;
       }
 
       .header {
+        display: block;
+        width: 100%;
         text-align: center;
         margin-bottom: 12pt;
       }
@@ -219,12 +226,39 @@ const PrintButton = () => {
         margin: 0 0 5pt 0;
         color: #000000;
         letter-spacing: 0.2pt;
+        text-align: center;
+        width: 100%;
+        white-space: normal;
+        overflow-wrap: anywhere;
       }
 
       .contact {
+        display: block;
+        width: 100%;
         font-size: 9.5pt;
         line-height: 1.4;
         color: #000000;
+        text-align: center;
+        white-space: normal;
+        overflow-wrap: anywhere;
+        word-break: break-word;
+      }
+
+      .contact-line {
+        display: block;
+        width: fit-content;
+        max-width: 100%;
+        margin: 0 auto;
+        text-align: center;
+        white-space: normal;
+        overflow-wrap: anywhere;
+        word-break: break-word;
+        unicode-bidi: plaintext;
+      }
+
+      .contact-item {
+        display: inline;
+        white-space: normal;
       }
 
       .contact a {
@@ -233,6 +267,7 @@ const PrintButton = () => {
       }
 
       .contact .sep {
+        display: inline-block;
         margin: 0 5pt;
         color: #000000;
         text-decoration: none;
@@ -266,16 +301,22 @@ const PrintButton = () => {
       .summary p {
         margin: 0;
         text-align: justify;
+        white-space: normal;
+        overflow-wrap: anywhere;
+        word-break: break-word;
       }
 
       .skills-line {
         margin: 1.5pt 0;
         text-align: justify;
+        white-space: normal;
+        overflow-wrap: anywhere;
+        word-break: break-word;
       }
 
       .exp-row {
         display: grid;
-        grid-template-columns: 1fr 1fr 1fr;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto;
         align-items: baseline;
         gap: 6pt;
         margin-bottom: 3pt;
@@ -284,6 +325,10 @@ const PrintButton = () => {
       .exp-title {
         font-weight: 700;
         justify-self: start;
+        min-width: 0;
+        white-space: normal;
+        overflow-wrap: anywhere;
+        word-break: break-word;
       }
 
       .exp-company {
@@ -291,16 +336,22 @@ const PrintButton = () => {
         color: ${COMPANY_TEAL};
         text-align: center;
         justify-self: center;
+        min-width: 0;
+        white-space: normal;
+        overflow-wrap: anywhere;
+        word-break: break-word;
       }
 
       .exp-date {
         justify-self: end;
-        white-space: nowrap;
+        white-space: normal;
+        overflow-wrap: anywhere;
+        word-break: break-word;
       }
 
       .edu-row {
         display: grid;
-        grid-template-columns: ${edu.gpa ? '1.1fr 1.2fr auto auto' : '1.1fr 1.2fr auto'};
+        grid-template-columns: ${edu.gpa ? 'minmax(0, 1.1fr) minmax(0, 1.2fr) auto auto' : 'minmax(0, 1.1fr) minmax(0, 1.2fr) auto'};
         align-items: baseline;
         gap: 8pt;
       }
@@ -309,22 +360,34 @@ const PrintButton = () => {
         font-weight: 700;
         font-style: italic;
         justify-self: start;
+        min-width: 0;
+        white-space: normal;
+        overflow-wrap: anywhere;
+        word-break: break-word;
       }
 
       .edu-university {
         text-decoration: underline;
         text-align: center;
         justify-self: center;
+        min-width: 0;
+        white-space: normal;
+        overflow-wrap: anywhere;
+        word-break: break-word;
       }
 
       .edu-gpa {
         font-weight: 700;
-        white-space: nowrap;
+        white-space: normal;
+        overflow-wrap: anywhere;
+        word-break: break-word;
         justify-self: end;
       }
 
       .edu-date {
-        white-space: nowrap;
+        white-space: normal;
+        overflow-wrap: anywhere;
+        word-break: break-word;
         justify-self: end;
       }
 
@@ -339,6 +402,9 @@ const PrintButton = () => {
         padding-${isArabic ? 'right' : 'left'}: 11pt;
         margin-bottom: 2pt;
         text-align: justify;
+        white-space: normal;
+        overflow-wrap: anywhere;
+        word-break: break-word;
       }
 
       ul.bullets > li::before {
@@ -363,6 +429,9 @@ const PrintButton = () => {
         padding-${isArabic ? 'right' : 'left'}: 10pt;
         margin-bottom: 1.5pt;
         text-align: justify;
+        white-space: normal;
+        overflow-wrap: anywhere;
+        word-break: break-word;
       }
 
       ul.sub-bullets > li::before {
@@ -430,9 +499,20 @@ const PrintButton = () => {
         direction: rtl;
       }
 
+      [dir='rtl'] .header,
+      [dir='rtl'] .name,
+      [dir='rtl'] .contact,
+      [dir='rtl'] .contact-line {
+        text-align: center !important;
+      }
+
+      [dir='rtl'] .contact-line {
+        direction: rtl;
+      }
+
       @media print {
-        html, body { width: 210mm; }
-        .page { page-break-inside: avoid; }
+        html, body { width: auto; max-width: 100%; }
+        .page { page-break-inside: avoid; break-inside: avoid; }
         .section { page-break-inside: avoid; break-inside: avoid; }
       }
     `;
@@ -459,7 +539,7 @@ const PrintButton = () => {
             <div class="header">
               <h1 class="name">${fullName}</h1>
               <div class="contact">
-                ${contactParts.join('<span class="sep">|</span>')}
+                <span class="contact-line">${contactParts.join('<span class="sep">|</span>')}</span>
               </div>
             </div>
 
@@ -488,7 +568,7 @@ const PrintButton = () => {
               <div class="edu-row">
                 <div class="edu-degree">${eduDegree}</div>
                 <div class="edu-university">${eduUniversity}</div>
-                ${eduGpa ? `<div class="edu-gpa">GPA: ${eduGpa}</div>` : ''}
+                ${eduGpa ? `<div class="edu-gpa">${gpaLabel}: ${eduGpa}</div>` : ''}
                 <div class="edu-date">${eduDate}</div>
               </div>
             </div>

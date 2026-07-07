@@ -14,11 +14,11 @@ const Experience = () => {
       </h2>
       <div>
         <h3>{t(exp.titleKey)}</h3>
+        <p>{t(exp.companyKey)}</p>
         <span className="experience-date">{exp.dateRange}</span>
-        <p>{t('doing')}</p>
-        <ul>
-          {exp.bulletKeys.slice(1).map((key) => (
-            <li key={key}>{t(key)}</li>
+        <ul className="experience-list">
+          {exp.bullets.map((bullet) => (
+            <li key={bullet.key}>{t(bullet.key)}</li>
           ))}
         </ul>
       </div>

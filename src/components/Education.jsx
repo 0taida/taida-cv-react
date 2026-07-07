@@ -1,8 +1,10 @@
 import { useTranslation } from 'react-i18next';
 import Icon from './Icon';
+import { cvData } from '../data/cvData';
 
 const Education = () => {
   const { t } = useTranslation();
+  const education = cvData.education;
 
   return (
     <section className="section section-gradient section-hover-effect animate-section-5">
@@ -11,10 +13,10 @@ const Education = () => {
         <span>{t('education')}</span>
       </h2>
       <div>
-        <h3>{t('university-name')}</h3>
-        <p>{t('name-of-university')}</p>
-        <span className="experience-date">{t('graduated')}</span>
-        <p>{t('focused-software')}</p>
+        <h3>{t(education.degreeKey)}</h3>
+        <p>{t(education.universityKey)}</p>
+        <span className="experience-date">{education.dateRange}</span>
+        <p>{t('gpa')}: {education.gpa}</p>
       </div>
     </section>
   );

@@ -9,21 +9,22 @@ export const cvData = {
   },
 
   experience: {
-    titleKey: 'software-developer',
+    titleKey: 'full-stack-web-developer',
     companyKey: 'doing-company',
-    dateRange: '2023 - 2026',
-    bulletKeys: [
-      'doing',
-      'collaborated-platform',
-      'react-next-features',
-      'participated-development'
+    dateRange: '03/2024 - 04/2026',
+    bullets: [
+      { key: 'notifications-platform' },
+      { key: 'payments-integrations' },
+      // { key: 'pos-platform' },
+      { key: 'platform-features' },
+      { key: 'alert-system' }
     ]
   },
 
   education: {
-    degreeKey: 'university-name',
+    degreeKey: 'bachelor-information-technology',
     universityKey: 'name-of-university',
-    gpa: null,
+    gpa: '97.04',
     dateRange: '2023'
   },
 

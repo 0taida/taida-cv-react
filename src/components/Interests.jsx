@@ -3,6 +3,11 @@ import Icon from './Icon';
 
 const Interests = () => {
   const { t } = useTranslation();
+  const interestKeys = [
+    'interest-payments',
+    'interest-reliability',
+    'interest-integrations'
+  ];
 
   return (
     <section className="section section-gradient section-hover-effect animate-section-5">
@@ -10,9 +15,11 @@ const Interests = () => {
         <Icon name="Star" size="xl" />
         <span>{t('interests')}</span>
       </h2>
-      <p>
-        {t('enthusiastic-exploring')}
-      </p>
+      <ul>
+        {interestKeys.map((key) => (
+          <li key={key}>{t(key)}</li>
+        ))}
+      </ul>
     </section>
   );
 };
