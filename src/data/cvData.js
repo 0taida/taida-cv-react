@@ -77,12 +77,12 @@ export const cvData = {
       linkIcon: 'ExternalLink',
       techBadges: [
         { name: 'Django', icon: 'Code2' },
-        { name: 'DRF', icon: 'Code2' },
+        // { name: 'DRF', icon: 'Code2' },
         { name: 'Vue 3', icon: 'Layers' },
         { name: 'MySQL', icon: 'Database' },
         { name: 'Gemini AI', icon: 'Sparkles' },
         { name: 'Vite', icon: 'Zap' },
-        { name: 'Pinia', icon: 'Box' },
+        // { name: 'Pinia', icon: 'Box' },
         { name: 'Tailwind CSS', icon: 'Layers' }
       ]
     },
